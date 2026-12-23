@@ -16,7 +16,7 @@ Siz botga xabar forward qilasiz. Bot uni tanlangan guruh va kanallarga yuboradi.
 ## Guruh va kanal qo‘shish
 
 - Yangi joy: botni kanalga xabar joylash huquqi bilan admin qiling yoki guruhga qo‘shing. U ro‘yxatga o‘zi tushadi.
-- Bot oldindan turgan joy: panelda “Guruh va kanallar”, keyin “Eskisini ulash”.
+- Bot oldindan turgan joy: panelda “Guruh va kanallar”, keyin “Eskisini ulash”. Guruh ichida `/ulash@bot_nomi` deb yozsangiz ham bo‘ladi.
 - Botni begona odam qo‘shsa, bot avval egasidan so‘raydi.
 
 ## Bilib qo‘ying

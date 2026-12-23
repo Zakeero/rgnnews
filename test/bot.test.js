@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 Object.assign(process.env, {
   BOT_TOKEN: '999:abc', ADMIN_PAROL: 'juda-maxfiy', KV_REST_API_URL: 'http://redis', KV_REST_API_TOKEN: 'x',
-  QSTASH_TOKEN: 'q', VERCEL_PROJECT_PRODUCTION_URL: 'bot.test', COLLECT_MS: '40',
+  QSTASH_TOKEN: 'q', VERCEL_PROJECT_PRODUCTION_URL: 'bot.test', COLLECT_MS: '40', WARM_MS: '1',
 });
 
 /* Soxta Redis */
@@ -31,8 +31,9 @@ const cmds = {
 };
 
 /* Soxta Telegram va QStash */
-let calls = []; let mid = 1000; let fail = {}; const queued = [];
+let calls = []; let mid = 1000; let fail = {}; const queued = []; let resets = 0;
 globalThis.fetch = async (url, o) => {
+  if (resets-- > 0) throw new TypeError('fetch failed');
   const json = (x, ok = true) => ({ ok, status: ok ? 200 : 500, json: async () => x });
   if (url === 'http://redis') {
     const [c, ...a] = JSON.parse(o.body);
@@ -74,8 +75,11 @@ const draft = () => JSON.stringify(last('sendMessage').reply_markup).match(/dm:(
 const of = (method) => calls.filter((c) => c.method === method);
 
 test('parol bilan egalik, keyin yopiladi', async () => {
+  await join(1, -100, 'Erta guruh', { status: 'member' }, 'group');
   await msg(1, { text: 'xato' }); assert.match(last('sendMessage').text, /noto‘g‘ri/);
   await msg(1, { text: 'juda-maxfiy' }); assert.equal(S.get('owner'), '1');
+  assert.ok(of('sendMessage').some((c) => /Erta guruh/.test(c.text)));
+  await tap(1, 'wy:-100'); assert.ok(S.get('chats').has('-100')); await tap(1, 'cx:-100');
   assert.ok(of('deleteMessage').length);
   await msg(2, { text: 'juda-maxfiy' }); assert.match(last('sendMessage').text, /yopiq bot/);
   assert.equal(S.get('admins').has('2'), false);
@@ -112,6 +116,12 @@ test('albom bitta qoralama, bot nomidan yuborish, ikki bosish himoyasi', async (
   await tap(1, `hd:${d}`); await tap(1, `hx:${d}`);
   assert.equal(of('deleteMessages').length, 3); assert.match(last('editMessageText').text, /o‘chirildi/);
   await tap(1, `hr:${d}`); assert.equal(of('copyMessages').length, 3);
+});
+
+test('guruhda /ulash va ulanish uzilishi', async () => {
+  const cmd = (uid) => handleUpdate({ update_id: ++upd, message: { message_id: ++m, chat: { id: -107, type: 'supergroup', title: 'Eski guruh' }, from: from(uid), text: '/ulash@my_bot' } });
+  await cmd(9); assert.ok(!S.get('chats').has('-107'));
+  resets = 2; await cmd(1); assert.ok(S.get('chats').has('-107')); await tap(1, 'cx:-107');
 });
 
 test('toifa, tugmali post, xato va qayta yuborish', async () => {
